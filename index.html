@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="blue" data-mode="light" data-fontsize="medium">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predikt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Top Nav Bar -->
+    <nav class="nav-bar" id="navBar">
+        <div class="nav-left">
+            <div class="brand">
+                <svg class="brand-icon" viewBox="0 0 32 32" width="24" height="24">
+                    <path d="M8 22 L13 14 L18 18 L23 8 L27 12" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="27" cy="12" r="2" fill="var(--accent)"/>
+                </svg>
+                <span class="brand-name">Predikt</span>
+            </div>
+        </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-view="home" onclick="switchView('home')">Home</button>
+            <button class="nav-tab" data-view="markets" onclick="switchView('markets')">Markets</button>
+        </div>
+        <div class="nav-right">
+            <div class="nav-balance" id="navBalance" title="Virtual balance">$10,000</div>
+            <div class="level-badge" id="levelBadge" title="Your level">
+                <span class="level-icon" id="levelIcon"></span>
+                <span class="level-name" id="levelName">Beginner</span>
+            </div>
+            <button class="icon-btn" onclick="toggleSettings()" title="Settings">
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Settings Panel (shared) -->
+    <div id="settingsPanel" class="settings-panel">
+        <div class="settings-card">
+            <div class="settings-header">
+                <h3>Settings</h3>
+                <button class="icon-btn" onclick="toggleSettings()">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M18 6L6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <div class="setting-group">
+                <label class="setting-label">Theme Color</label>
+                <div class="theme-options" id="themeOptions">
+                    <button class="theme-swatch purple" data-theme="purple" onclick="setTheme('purple')"></button>
+                    <button class="theme-swatch blue active" data-theme="blue" onclick="setTheme('blue')"></button>
+                    <button class="theme-swatch green" data-theme="green" onclick="setTheme('green')"></button>
+                    <button class="theme-swatch red" data-theme="red" onclick="setTheme('red')"></button>
+                    <button class="theme-swatch gold" data-theme="gold" onclick="setTheme('gold')"></button>
+                </div>
+            </div>
+            <div class="setting-group">
+                <label class="setting-label">Appearance</label>
+                <div class="toggle-group">
+                    <button class="toggle-btn active" id="darkModeBtn" onclick="setMode('dark')">Dark</button>
+                    <button class="toggle-btn" id="lightModeBtn" onclick="setMode('light')">Light</button>
+                </div>
+            </div>
+            <div class="setting-group">
+                <label class="setting-label">Font Size</label>
+                <div class="toggle-group">
+                    <button class="toggle-btn" id="fontSmall" onclick="setFontSize('small')">Small</button>
+                    <button class="toggle-btn active" id="fontMedium" onclick="setFontSize('medium')">Medium</button>
+                    <button class="toggle-btn" id="fontLarge" onclick="setFontSize('large')">Large</button>
+                </div>
+            </div>
+            <div class="setting-group">
+                <label class="setting-label">Learning</label>
+                <button class="btn-danger" onclick="resetProgress()">Reset Lesson Progress</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== VIEWS ===== -->
+
+    <!-- Home View -->
+    <div id="home-view" class="view active">
+        <div class="app" id="home-root"></div>
+    </div>
+
+    <!-- Markets Browse View -->
+    <div id="markets-view" class="view" style="display:none">
+        <div class="app markets-app" id="markets-root"></div>
+    </div>
+
+    <!-- Market Detail View -->
+    <div id="detail-view" class="view" style="display:none">
+        <div class="app detail-app" id="detail-root"></div>
+    </div>
+
+    <!-- Learn View (full lesson path + lesson player) -->
+    <div id="learn-view" class="view" style="display:none">
+        <div class="app">
+            <div id="landing" class="screen active">
+                <div class="landing-content">
+                    <div class="xp-section">
+                        <div class="xp-header">
+                            <div class="xp-level-display">
+                                <span class="xp-level-icon" id="xpLevelIcon"></span>
+                                <div>
+                                    <div class="xp-level-title" id="xpLevelTitle">Beginner</div>
+                                    <div class="xp-amount" id="xpAmount">0 XP</div>
+                                </div>
+                            </div>
+                            <div class="xp-next" id="xpNext">Next: 100 XP</div>
+                        </div>
+                        <div class="xp-bar">
+                            <div class="xp-bar-fill" id="xpBarFill"></div>
+                        </div>
+                    </div>
+                    <h1 class="page-title">Your Learning Path</h1>
+                    <p class="subtitle">Complete each lesson to unlock the next</p>
+                    <div class="lesson-path" id="lessonPath"></div>
+                </div>
+            </div>
+
+            <div id="lesson" class="screen">
+                <div class="lesson-header">
+                    <button class="back-btn" onclick="goHome()">
+                        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Back
+                    </button>
+                    <div class="progress-container">
+                        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                        <span class="progress-text" id="progressText"></span>
+                    </div>
+                    <div class="streak-display" id="streakDisplay" style="display:none">
+                        <span class="streak-fire">&#x1F525;</span>
+                        <span class="streak-count" id="streakCount">0</span>
+                    </div>
+                </div>
+                <div id="teachStep" class="step-content">
+                    <div class="step-type-badge teach-badge">Lesson</div>
+                    <h2 id="teachTitle"></h2>
+                    <div id="teachBody" class="teach-body"></div>
+                    <button class="btn-primary" onclick="nextStep()">Continue <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div id="quizStep" class="step-content" style="display:none">
+                    <div class="quiz-container">
+                        <div class="step-type-badge quiz-badge">Quiz</div>
+                        <h2 id="quizQuestion"></h2>
+                        <div id="quizOptions" class="quiz-options"></div>
+                        <div id="quizFeedback" class="quiz-feedback"></div>
+                        <div id="xpPopup" class="xp-popup"></div>
+                        <button id="quizNext" class="btn-primary" style="display:none" onclick="nextStep()">Continue <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                    </div>
+                </div>
+                <div id="completeStep" class="step-content" style="display:none">
+                    <div class="complete-container">
+                        <div class="complete-icon"><div class="complete-circle"><svg viewBox="0 0 64 64" width="64" height="64"><path d="M20 32 L28 40 L44 24" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+                        <h2>Lesson Complete!</h2>
+                        <div class="complete-stats">
+                            <div class="stat-card"><div class="stat-value" id="statScore">0/0</div><div class="stat-label">Correct</div></div>
+                            <div class="stat-card"><div class="stat-value" id="statPercent">0%</div><div class="stat-label">Accuracy</div></div>
+                            <div class="stat-card"><div class="stat-value" id="statXP">+0</div><div class="stat-label">XP Earned</div></div>
+                        </div>
+                        <div id="unlockMessage" class="unlock-message"></div>
+                        <div class="complete-actions">
+                            <button class="btn-secondary" onclick="retakeLesson()"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M1 4v6h6M23 20v-6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Retake</button>
+                            <button class="btn-secondary" onclick="switchView('home')"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Home</button>
+                            <button class="btn-primary" id="nextLessonBtn" onclick="goNextLesson()">Next Lesson <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="lessons.js"></script>
+    <script src="kalshi-data.js"></script>
+    <script src="kalshi-history.js"></script>
+    <script src="kalshi.js"></script>
+    <script src="groups.js"></script>
+    <script src="trading.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
